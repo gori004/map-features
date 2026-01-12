@@ -1,4 +1,4 @@
- import React, { useState } from "react";
+import { useState } from "react";
 import Sidebar from "./Sidebar";
 import MapComponent from "./MapComponent";
 import "./index.css";
@@ -17,7 +17,10 @@ export default function App() {
       />
 
       <div className="map-wrapper">
-        <MapComponent wmsVisible={wmsVisible} drawType={drawType} />
+        <MapComponent
+          wmsVisible={wmsVisible}
+          drawType={drawType}
+        />
       </div>
     </div>
   );
