@@ -9,8 +9,8 @@ import VectorSource from "ol/source/Vector";
 import Draw from "ol/interaction/Draw";
 import { fromLonLat } from "ol/proj";
 import { Fill, Stroke, Style } from "ol/style";
-import "ol/ol.css";
 import { createBox } from "ol/interaction/Draw";
+import "ol/ol.css";
 
 export default function MapComponent({
   wmsVisible,
@@ -19,34 +19,35 @@ export default function MapComponent({
   wmsVisible: boolean;
   drawType: string;
 }) {
-  const mapRef = useRef(null);
-  const mapObj = useRef(null);
-  const wmsLayerRef = useRef(null);
-  const drawLayerRef = useRef(null);
-  const drawInteraction = useRef(null);
+  const mapRef = useRef<HTMLDivElement | null>(null);
+  const mapObj = useRef<any>(null);
+  const wmsLayerRef = useRef<any>(null);
+  const drawLayerRef = useRef<any>(null);
+  const drawInteraction = useRef<any>(null);
 
+  // INIT MAP
   useEffect(() => {
     if (!mapRef.current) return;
 
-    // ---- WMS Layer ----
     wmsLayerRef.current = new TileLayer({
       visible: wmsVisible,
       source: new TileWMS({
         url: "https://www.wms.nrw.de/geobasis/wms_nw_dop",
-        params: { LAYERS: "nw_dop_rgb", FORMAT: "image/png" },
+        params: {
+          LAYERS: "nw_dop_rgb",
+          FORMAT: "image/png",
+        },
       }),
     });
 
-    // ---- Drawing Source + Layer ----
     drawLayerRef.current = new VectorLayer({
       source: new VectorSource(),
       style: new Style({
         stroke: new Stroke({ color: "red", width: 2 }),
-        fill: new Fill({ color: "rgba(255, 0, 0, 0.1)" }),
+        fill: new Fill({ color: "rgba(255,0,0,0.2)" }),
       }),
     });
 
-    // ---- MAP ----
     mapObj.current = new Map({
       target: mapRef.current,
       layers: [
@@ -63,16 +64,17 @@ export default function MapComponent({
     return () => mapObj.current?.setTarget(null);
   }, []);
 
-  // ---- Toggle WMS Layer ----
+  // TOGGLE WMS
   useEffect(() => {
-    if (wmsLayerRef.current) wmsLayerRef.current.setVisible(wmsVisible);
+    if (wmsLayerRef.current) {
+      wmsLayerRef.current.setVisible(wmsVisible);
+    }
   }, [wmsVisible]);
 
-  // ---- Handle Drawing Mode ----
+  // DRAW INTERACTIONS
   useEffect(() => {
     if (!mapObj.current || !drawLayerRef.current) return;
 
-    // Remove previous draw interaction
     if (drawInteraction.current) {
       mapObj.current.removeInteraction(drawInteraction.current);
       drawInteraction.current = null;
@@ -80,21 +82,16 @@ export default function MapComponent({
 
     if (!drawType) return;
 
-    let type = drawType;
-
-    // Rectangle
     if (drawType === "Box") {
       drawInteraction.current = new Draw({
         source: drawLayerRef.current.getSource(),
         type: "Circle",
         geometryFunction: createBox(),
       });
-
     } else {
-      // Point, LineString, Polygon, Circle
       drawInteraction.current = new Draw({
         source: drawLayerRef.current.getSource(),
-        type,
+        type: drawType as any,
       });
     }
 
@@ -104,7 +101,11 @@ export default function MapComponent({
   return (
     <div
       ref={mapRef}
-      style={{ width: "100%", height: "100%", background: "#ddd" }}
-    ></div>
+      style={{
+        width: "100%",
+        height: "100vh",
+        background: "#ddd",
+      }}
+    />
   );
 }
